@@ -293,9 +293,9 @@ Verified with Blackmagic DeckLink SDK **16.0**.
 
 ## Development Environment
 
-- macOS 26.5.1 Tahoe
-- Xcode 26.5
-- Swift 6.3.2
+- macOS 27.2.1
+- Xcode 27.2
+- Swift 6.4.2
 
 ## License
 
