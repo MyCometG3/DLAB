@@ -7,7 +7,7 @@ let headerPath: [CXXSetting] = [.headerSearchPath("include"), .headerSearchPath(
 
 let package = Package(
     name: "DLAB",
-    platforms: [.macOS(.v11)],
+    platforms: [.macOS(.v12)],
     products: [
         .library(name: "DLABCapture", targets: ["DLABCapture"]),
         .library(name: "DLABCore", targets: ["DLABCore"]),

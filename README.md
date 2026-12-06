@@ -24,7 +24,7 @@ https://github.com/MyCometG3/DLAB.git
 
 ## Requirements
 
-- macOS 26.x, 15.x, 14.x, 13.x, 12.x, 11.x
+- macOS 12.0 or later (26.x, 15.x, 14.x, 13.x, 12.x)
 - Blackmagic DeckLink / UltraStudio devices
 - Blackmagic Desktop Video (11.4–16.0)
 - Xcode 26.x / Swift 6.x
