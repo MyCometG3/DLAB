@@ -363,11 +363,12 @@ NS_ASSUME_NONNULL_END
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- Experimental HDR metadata support: frame metadata callback block
+ Experimental frame metadata support: frame metadata callback block
  
- This block is called in sync on delegate queue. You should update HDR metadata for output frame immediately.
+ This block is called in sync on delegate queue. You should update frame metadata for output frame immediately.
  
  - output: This block is called prior to outputVideoFrame is scheduled
+ - Output RTP timestamp (bmdDeckLinkFrameMetadataOutputRTPTimestamp, 'rtpo') is valid only during/after ScheduledFrameCompleted and is not available in this pre-schedule callback. Use outputFrameCompletionHandler to receive outputRTPTimestamp after completion.
  
  @param timingInfo TimingInfo of Output Video Frame
  @param frameMetadata The FrameMetadata for output frame to be embeded.
@@ -377,17 +378,33 @@ typedef BOOL (^OutputFrameMetadataHandler) (CMSampleTimingInfo timingInfo,
                                             DLABFrameMetadata* frameMetadata);
 
 /**
- Experimental HDR metadata support: frame metadata callback block
+ Experimental frame metadata support: frame metadata callback block
  
- This block is called in sync on delegate queue. You should process HDR metadata for input frame immediately.
+ This block is called in sync on delegate queue. You should process frame metadata for input frame immediately.
  
- - input : This block is called prior to inputVideoSample  delegate call is performed
+ - input : This block is called prior to inputVideoSample delegate call is performed
+ - Called when IDeckLinkVideoFrameMetadataExtensions is available. This may include non-HDR frames (e.g. to read inputRTPTimestamp).
+ - HDR metadata fields may be unavailable (-1/nil) when the frame does not contain HDR metadata; check each field as needed.
  
  @param timingInfo TimingInfo of Input Video Frame
- @param frameMetadata The FrameMetadata from input frame.
+ @param frameMetadata The FrameMetadata from input frame (HDR metadata and/or inputRTPTimestamp).
  */
 typedef void (^InputFrameMetadataHandler) (CMSampleTimingInfo timingInfo,
                                            DLABFrameMetadata* frameMetadata);
+
+/**
+ Output frame completion callback block.
+
+ Called asynchronously on delegate queue after the completed frame has been returned to the internal frame pool.
+ - result: DeckLink output frame completion result (`DLABOutputFrameCompletionResult`; raw cast, unknown future values are passed through).
+ - outputRTPTimestamp: Output RTP timestamp. -1 if unavailable.
+   - SDK 16.6+: bmdDeckLinkFrameMetadataOutputRTPTimestamp ('rtpo')
+   - SDK 16.0-16.5: legacy bmdDeckLinkFrameMetadataRTPTimestamp ('rtpt') on completion path (valid when the frame was not rescheduled; per DeckLinkAPI_v16_5.h)
+   - SDK <16.0: unavailable
+ Handler runs on delegate queue (not the DeckLink callback thread). Keep work short to avoid delaying subsequent delegate callbacks.
+ */
+typedef void (^OutputFrameCompletionHandler)(DLABOutputFrameCompletionResult result,
+                                             int64_t outputRTPTimestamp);
 
 NS_ASSUME_NONNULL_END
 
@@ -501,6 +518,11 @@ NS_ASSUME_NONNULL_BEGIN
  Device's DLABAttributeSupportsHDRMetadata value.
  */
 @property (nonatomic, assign, readonly) BOOL supportHDRMetadata;
+
+/**
+ Device's DLABAttributeSupportsRec2020Keying value.
+ */
+@property (nonatomic, assign, readonly) BOOL supportRec2020Keying;
 
 // Ready while video enabled
 
@@ -641,18 +663,28 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) OutputAncillaryPacketHandler outputAncillaryPacketHandler;
 
 /* =================================================================================== */
-// MARK: (Public) - HDR Metadata support (experimental)
+// MARK: (Public) - Frame Metadata support (experimental)
 /* =================================================================================== */
 
 /**
- Experimental Input FrameMetadataHDR support: Caller should populate FrameMetadataHandler block for input.
+ Experimental input frame metadata support: Caller should populate FrameMetadataHandler block for input.
+ The handler is called when metadata extensions are available (including non-HDR frames) to expose fields such as inputRTPTimestamp.
+ HDR metadata fields may be unavailable (-1/nil) on non-HDR frames.
  */
 @property (nonatomic, copy, nullable) InputFrameMetadataHandler inputFrameMetadataHandler;
 
 /**
- Experimental Output FrameMetadataHDR support: Caller should populate FrameMetadataHandler block for output.
+ Experimental output frame metadata support: Caller should populate FrameMetadataHandler block for output.
+ This is called before scheduling; output RTP timestamp ('rtpo', valid during/after ScheduledFrameCompleted) is not available here. Use outputFrameCompletionHandler to receive outputRTPTimestamp after completion.
  */
 @property (nonatomic, copy, nullable) OutputFrameMetadataHandler outputFrameMetadataHandler;
+
+/**
+ Experimental output frame completion support: called when ScheduledFrameCompleted is received.
+ The handler runs asynchronously on delegate queue after the completed frame has been returned to the internal frame pool.
+ This is different from outputFrameMetadataHandler (pre-schedule).
+ */
+@property (nonatomic, copy, nullable) OutputFrameCompletionHandler outputFrameCompletionHandler;
 
 /* =================================================================================== */
 // MARK: (Public) - Debug vImageCopyBuffer support (experimental)
