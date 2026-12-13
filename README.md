@@ -26,7 +26,7 @@ https://github.com/MyCometG3/DLAB.git
 
 - macOS 12.0 or later (26.x, 15.x, 14.x, 13.x, 12.x)
 - Blackmagic DeckLink / UltraStudio devices
-- Blackmagic Desktop Video (11.4–16.0)
+- Blackmagic Desktop Video (11.4–16.6)
 - Xcode 26.x / Swift 6.x
 
 **Restrictions:** Compressed, Synchronized, and IP captures are not supported.
@@ -42,7 +42,7 @@ DLABCore is a direct Objective-C++ wrapper around the DeckLink C++ API.
 ### Unsupported Interfaces
 
 ```
- : Following interfaces are not supported. (Section # are from SDK 16.0 pdf)
+ : Following interfaces are not supported. (Section # are from SDK 16.6 pdf)
  : 2.5.8 IDeckLinkVideoFrame3DExtensions
  : 2.5.25 IDeckLinkGLScreenPreviewHelper
  : 2.5.26 IDeckLinkCocoaScreenPreviewCallback
@@ -287,7 +287,7 @@ Apple Developer Documentation.
 
 ### SDK Verification
 
-Verified with Blackmagic DeckLink SDK **16.0**.
+Verified with Blackmagic DeckLink SDK **16.6**.
 
 ---
 
